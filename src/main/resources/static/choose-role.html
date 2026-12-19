@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Choose Account Type</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<main class="card">
+
+    <h1>Choose Your Role</h1>
+
+    <p>How would you like to use our application?</p>
+
+    <form action="/signup/select-role" method="POST" id="roleForm">
+
+        <label>
+            <input type="radio"
+                   name="role"
+                   value="CLIENT"
+                   required>
+            Client
+        </label>
+
+        <br><br>
+
+        <label>
+            <input type="radio"
+                   name="role"
+                   value="EDITOR">
+            Editor
+        </label>
+
+        <br><br>
+
+        <button type="submit" disabled id="continueBtn">
+            Continue
+        </button>
+
+        <p id="error" role="alert"></p>
+
+    </form>
+
+</main>
+
+<script>
+const form = document.getElementById("roleForm");
+const button = document.getElementById("continueBtn");
+
+fetch("/api/csrf")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Cannot load security token");
+        }
+
+        return response.json();
+    })
+    .then(data => {
+        const input = document.createElement("input");
+
+        input.type = "hidden";
+        input.name = data.parameterName;
+        input.value = data.token;
+
+        form.appendChild(input);
+        button.disabled = false;
+    })
+    .catch(error => {
+        document.getElementById("error").textContent =
+            error.message;
+    });
+</script>
+
+</body>
+</html>
